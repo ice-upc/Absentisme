@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enquesta Absentisme UPC - Temps Real</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Firebase SDK (versión COMPAT para compatibilidad) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+    <!-- TU CSS PERSONALIZADO -->
+    <!-- ⚠️ REEMPLAZA ESTA URL CON LA DE TU ARCHIVO CSS EN GENWEB -->
+    <!-- Ejemplo: https://genweb.upc.edu/ca/shared/recursos-css/encuesta_absentismo.css -->
+    <link rel="stylesheet" href="https://ice.upc.edu/ca/shared/joel-js-css/encuesta_absentismo.css">
+
+    <!-- TU JAVASCRIPT VALIDADO -->
+    <!-- ⚠️ REEMPLAZA ESTA URL CON LA DE TU ARCHIVO JS EN GENWEB -->
+    <!-- Ejemplo: https://genweb.upc.edu/ca/shared/recursos-js/encuesta_absentismo_VALIDADO.js -->
+    <script src="https://ice.upc.edu/ca/shared/joel-js-css/encuesta_final_validado.js"></script>
+</head>
+
+<body>
+    <div class="container my-5">
+        <!-- Mensaje de error flotante -->
+        <div id="mensajeError" class="alert alert-danger d-none" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> Error
+        </div>
+
+        <h2>Síntesi de guia: <em>"Entendre l'absentisme i com revertir-lo"</em></h2>
+
+        <!-- Contenido principal -->
+        <div class="card text-bg-light mb-3">
+            <div class="card-body">
+                <p>Quan un estudiant no assisteix a classe, sovint és perquè no percep prou valor en allò que hi passa...</p>
+            </div>
+        </div>
+
+        <!-- SECCIÓN DE ENCUESTA EN TIEMPO REAL -->
+        <h2 class="title-line mt-5 mb-4">Opinió UPC - Enquesta en Temps Real</h2>
+
+        <div class="row justify-content-between mb-5 align-items-start">
+            <!-- GRÁFICO -->
+            <div class="col-md-5 mb-4 mb-md-0">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title text-center text-muted mb-1">Resultats en Temps Real</h5>
+                        <div class="text-center mb-3">
+                            <span class="badge bg-primary badge-total">
+                                <i class="bi bi-people-fill"></i>
+                                <span id="totalVotos">0</span> vots
+                            </span>
+                        </div>
+                        <div style="position: relative; height: 300px; width: 100%;">
+                            <canvas id="graficoAbsentismo"></canvas>
+                        </div>
+                        <div class="text-center mt-3">
+                            <small class="text-muted">
+                                <i class="bi bi-arrow-repeat"></i> Actualització automàtica
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FORMULARIO -->
+            <div class="col-md-6">
+                <div class="p-4 border rounded bg-light shadow-sm">
+                    <h4><i class="bi bi-chat-left-text"></i> Quina creus que és la principal causa de l'absentisme?</h4>
+                    <p class="text-muted small">La teva opinió ajuda a millorar la docència.</p>
+
+                    <!-- Spinner de carga -->
+                    <div id="loadingSpinner" class="text-center my-3 d-none">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Enviant...</span>
+                        </div>
+                    </div>
+
+                    <!-- FORMULARIO DE VOTACIÓN -->
+                    <form id="formEncuesta" style="display: none;">
+                        <div class="mb-3">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="causa" id="opcion1" value="valor">
+                                <label class="form-check-label" for="opcion1">
+                                    <strong>Falta de valor percebut</strong>
+                                    <small class="d-block text-muted">L'estudiantat no veu la utilitat de les classes</small>
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="causa" id="opcion2" value="metodologia">
+                                <label class="form-check-label" for="opcion2">
+                                    <strong>Metodologies poc actives</strong>
+                                    <small class="d-block text-muted">Classes massa teòriques o passives</small>
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="causa" id="opcion3" value="clima">
+                                <label class="form-check-label" for="opcion3">
+                                    <strong>Falta de clima positiu</strong>
+                                    <small class="d-block text-muted">Manca de connexió amb el professorat</small>
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="causa" id="opcion4" value="otros">
+                                <label class="form-check-label" for="opcion4">
+                                    <strong>Horaris/Altres motius</strong>
+                                    <small class="d-block text-muted">Incompatibilitats o motius personals</small>
+                                </label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="bi bi-send-fill"></i> Enviar Resposta
+                        </button>
+                    </form>
+
+                    <!-- MENSAJE DE AGRADECIMIENTO -->
+                    <div id="mensajeGracias" class="alert alert-success mt-3 d-none text-center">
+                        <i class="bi bi-check-circle-fill fs-1 d-block mb-2"></i>
+                        <strong>Gràcies per participar!</strong>
+                        <p class="mb-0">El teu vot s'ha registrat correctament i el gràfic s'ha actualitzat.</p>
+                    </div>
+
+                    <!-- MENSAJE YA VOTÓ -->
+                    <div id="mensajeYaVoto" class="alert alert-info mt-3 d-none text-center">
+                        <i class="bi bi-info-circle-fill fs-1 d-block mb-2"></i>
+                        <strong>Ja has participat</strong>
+                        <p class="mb-0">Gràcies! Ja has emès el teu vot anteriorment. Pots veure els resultats en temps real.</p>
+                        <small class="text-muted d-block mt-2">
+                            <em>Per tornar a votar, obre la consola del navegador i escriu: <code>debugEncuesta.resetVote()</code></em>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
